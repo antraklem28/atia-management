@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>ATIA — Portal Supabase</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f1f5f9;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}.wrap{max-width:920px;margin:auto;padding:28px 16px 60px}
+    header{background:#0f172a;color:#fff;padding:22px;border-radius:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#cbd5e1;font-size:13px}.card{background:white;border:1px solid #dbe2ea;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 6px #0f172a0b}
+    .form{display:grid;gap:12px;max-width:500px}.field{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#0f172a;color:white;padding:11px 15px;font-weight:700;cursor:pointer}.btn.gold{background:#c6a45e;color:#172033}.btn.light{background:#e8edf4;color:#172033}.btn.danger{background:#b91c1c}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.muted{color:#64748b;font-size:13px}.status{padding:10px 12px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px}.status.error{background:#fef2f2;color:#991b1b}.hidden{display:none!important}.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.doc{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}.doc img{width:100%;height:190px;object-fit:cover;background:#f1f5f9}.docbody{padding:12px}.doc h3{margin:0 0 6px;font-size:16px}.doc p{margin:5px 0;white-space:pre-wrap;font-size:13px}.doc small{color:#64748b}.notice{font-size:12px;color:#64748b;line-height:1.55}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><div><h1>ATIA — Portal Dokumentasi Latihan</h1><p>Masuk dengan akun Supabase ATIA Anda.</p></div><button id="logout" class="btn light hidden" type="button">Keluar</button></header>
+    <div id="status" class="status" role="status">Memuat konfigurasi…</div>
+    <section id="loginCard" class="card hidden">
+      <h2>Masuk</h2>
+      <form id="loginForm" class="form">
+        <label>Email<input class="field" id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn gold" type="submit">Masuk</button>
+      </form>
+      <p class="notice">Akun dibuat oleh administrator. Jika belum memiliki akun, hubungi admin ATIA. Portal ini tidak menyediakan pendaftaran umum.</p>
+    </section>
+    <section id="portal" class="hidden">
+      <div class="card"><div class="row"><div><h2 style="margin:0 0 4px">Dokumentasi latihan</h2><p id="identity" class="muted" style="margin:0"></p></div></div></div>
+      <section id="adminPanel" class="card hidden">
+        <h2>Tambah dokumentasi (Admin)</h2>
+        <form id="uploadForm" class="form">
+          <label>Judul<input class="field" name="title" maxlength="120" required></label>
+          <label>Dojang<input class="field" name="dojang" maxlength="120" required></label>
+          <label>Keterangan<textarea class="field" name="description" maxlength="2000" rows="4"></textarea></label>
+          <label>Foto<input class="field" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <button class="btn gold" type="submit">Unggah foto</button>
+        </form>
+        <p class="notice">Foto disimpan di bucket privat. Hanya pengguna yang sudah masuk dapat melihatnya; hanya admin yang dapat mengunggah.</p>
+      </section>
+      <section class="card"><div id="docs" class="docs"></div><p id="empty" class="muted hidden">Belum ada dokumentasi latihan.</p></section>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const setStatus = (message, error = false) => { $('status').textContent = message; $('status').classList.toggle('error', error); };
+      const config = window.ATIA_SUPABASE_CONFIG;
+      if (!window.supabase || !config?.url || !config?.publishableKey) {
+        setStatus('Konfigurasi Supabase tidak ditemukan. Pastikan supabase-config.js tersedia.', true);
+        return;
+      }
+      const client = window.supabase.createClient(config.url, config.publishableKey);
+      const bucket = 'atia-training-docs';
+
+      function showLogin() {
+        $('loginCard').classList.remove('hidden');
+        $('portal').classList.add('hidden');
+        $('logout').classList.add('hidden');
+      }
+
+      async function loadPortal(session) {
+        setStatus('Memeriksa profil akun…');
+        const { data: profile, error: profileError } = await client.from('profiles').select('full_name, role, dojang').eq('id', session.user.id).single();
+        if (profileError || !profile) {
+          setStatus('Profil tidak ditemukan. Minta administrator memeriksa akun dan menjalankan skema Supabase.', true);
+          $('portal').classList.add('hidden');
+          $('loginCard').classList.remove('hidden');
+          return;
+        }
+        $('loginCard').classList.add('hidden');
+        $('portal').classList.remove('hidden');
+        $('logout').classList.remove('hidden');
+        $('adminPanel').classList.toggle('hidden', profile.role !== 'admin');
+        $('identity').textContent = `${profile.full_name || session.user.email} · ${profile.role}${profile.dojang ? ` · ${profile.dojang}` : ''}`;
+        setStatus('Masuk berhasil.');
+        await loadDocs();
+      }
+
+      async function loadDocs() {
+        $('docs').replaceChildren();
+        $('empty').classList.add('hidden');
+        const { data: items, error } = await client.from('training_photos').select('id,title,description,dojang,storage_path,created_at').order('created_at', { ascending: false });
+        if (error) { setStatus(`Gagal memuat dokumentasi: ${error.message}`, true); return; }
+        if (!items?.length) { $('empty').classList.remove('hidden'); return; }
+        for (const item of items) {
+          const { data: signed, error: signedError } = await client.storage.from(bucket).createSignedUrl(item.storage_path, 3600);
+          if (signedError) continue;
+          const article = document.createElement('article'); article.className = 'doc';
+          const image = document.createElement('img'); image.src = signed.signedUrl; image.alt = item.title; image.loading = 'lazy';
+          const body = document.createElement('div'); body.className = 'docbody';
+          const title = document.createElement('h3'); title.textContent = item.title;
+          const dojang = document.createElement('small'); dojang.textContent = item.dojang;
+          const description = document.createElement('p'); description.textContent = item.description || '';
+          body.append(title, dojang, description);
+          if (profileIsAdmin()) {
+            const remove = document.createElement('button'); remove.className = 'btn danger'; remove.type = 'button'; remove.textContent = 'Hapus';
+            remove.addEventListener('click', () => deleteDoc(item)); body.append(remove);
+          }
+          article.append(image, body); $('docs').append(article);
+        }
+      }
+
+      let isAdmin = false;
+      function profileIsAdmin() { return isAdmin; }
+
+      $('loginForm').addEventListener('submit', async (event) => {
+        event.preventDefault(); setStatus('Sedang masuk…');
+        const { data, error } = await client.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+        if (error) { setStatus(`Tidak dapat masuk: ${error.message}`, true); return; }
+        $('password').value = '';
+        await loadPortal(data.session);
+      });
+
+      client.auth.onAuthStateChange((_event, session) => {
+        if (!session) { isAdmin = false; showLogin(); setStatus('Silakan masuk dengan akun Supabase.'); }
+        else setTimeout(() => loadPortal(session), 0);
+      });
+
+      // Load role for UI convenience only; database/storage RLS remains the security boundary.
+      const originalLoadPortal = loadPortal;
+      loadPortal = async function(session) {
+        const { data: profile } = await client.from('profiles').select('role').eq('id', session.user.id).single();
+        isAdmin = profile?.role === 'admin';
+        return originalLoadPortal(session);
+      };
+
+      $('logout').addEventListener('click', async () => { const { error } = await client.auth.signOut(); if (error) setStatus(error.message, true); });
+
+      $('uploadForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget; const file = form.elements.photo.files[0];
+        if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+          setStatus('Pilih foto JPG, PNG, atau WebP dengan ukuran maksimal 8 MB.', true); return;
+        }
+        const { data: { user } } = await client.auth.getUser();
+        if (!user) { setStatus('Sesi berakhir. Silakan masuk kembali.', true); return; }
+        setStatus('Mengunggah foto…');
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${user.id}/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await client.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
+        if (uploadError) { setStatus(`Unggah gagal: ${uploadError.message}`, true); return; }
+        const { error: insertError } = await client.from('training_photos').insert({
+          title: form.elements.title.value.trim(), description: form.elements.description.value.trim(),
+          dojang: form.elements.dojang.value.trim(), storage_path: path, uploaded_by: user.id
+        });
+        if (insertError) {
+          await client.storage.from(bucket).remove([path]);
+          setStatus(`Metadata foto gagal disimpan: ${insertError.message}`, true); return;
+        }
+        form.reset(); setStatus('Foto berhasil diunggah.'); await loadDocs();
+      });
+
+      async function deleteDoc(item) {
+        if (!confirm(`Hapus dokumentasi “${item.title}”?`)) return;
+        const { error: storageError } = await client.storage.from(bucket).remove([item.storage_path]);
+        if (storageError) { setStatus(`Gagal menghapus foto: ${storageError.message}`, true); return; }
+        const { error } = await client.from('training_photos').delete().eq('id', item.id);
+        if (error) { setStatus(`Foto terhapus tetapi metadata gagal dihapus: ${error.message}`, true); return; }
+        setStatus('Dokumentasi dihapus.'); await loadDocs();
+      }
+
+      client.auth.getSession().then(({ data, error }) => {
+        if (error) { setStatus(error.message, true); showLogin(); }
+        else if (data.session) loadPortal(data.session);
+        else { showLogin(); setStatus('Silakan masuk dengan akun Supabase.'); }
+      });
+    })();
+  </script>
+</body>
+</html>
