@@ -12,34 +12,10 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <title>ATIA</title>
-  <style>
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}iframe{display:block;width:100%;height:100%;height:100dvh;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.help{position:fixed;z-index:10;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));border:0;border-radius:999px;background:#c6a45e;color:#0f172a;padding:10px 14px;font-weight:800;box-shadow:0 3px 14px #0004}.shade{position:fixed;inset:0;z-index:20;background:#0f172acc;display:none;place-items:center;padding:20px}.shade.open{display:grid}.dialog{width:min(440px,100%);background:white;color:#0f172a;border-radius:18px;padding:24px;line-height:1.55;box-shadow:0 24px 60px #0005}.dialog h1{font-size:21px;margin:0 0 10px}.dialog p{font-size:14px;color:#475569}.dialog ol{padding-left:22px;font-size:14px}.close{width:100%;padding:12px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;font-size:15px}
-  </style>
+  <style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#0f172a}iframe{display:block;width:100%;height:100%;height:100dvh;border:0}</style>
 </head>
 <body>
   <iframe src="./cloud.html" title="ATIA Cloud Management" allow="clipboard-read; clipboard-write"></iframe>
-  <button class="help" id="helpBtn" type="button" aria-label="Petunjuk pasang ATIA di iPhone">Pasang di iPhone</button>
-  <div class="shade" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-    <section class="dialog">
-      <h1 id="guideTitle">Pasang ATIA di iPhone</h1>
-      <p>Gunakan Safari untuk menambahkan aplikasi ke Layar Utama dan membukanya dalam tampilan mandiri.</p>
-      <ol>
-        <li>Buka halaman ini di <b>Safari</b> (bukan browser dalam aplikasi lain).</li>
-        <li>Tekan tombol <b>Bagikan</b> (ikon kotak dengan panah ke atas).</li>
-        <li>Pilih <b>Tambahkan ke Layar Utama</b>.</li>
-        <li>Aktifkan <b>Buka sebagai Aplikasi Web</b> jika pilihan itu tersedia, lalu tekan <b>Tambah</b>.</li>
-        <li>Buka ikon <b>ATIA</b> yang muncul di Layar Utama.</li>
-      </ol>
-      <p>Kalau pilihan tidak terlihat, gulir menu Bagikan ke bawah. Instalasi dari Chrome iPhone tidak menyediakan mode aplikasi web layar penuh seperti Safari.</p>
-      <button class="close" id="closeGuide" type="button">Mengerti</button>
-    </section>
-  </div>
-  <script>
-    const guide=document.getElementById('guide');
-    document.getElementById('helpBtn').addEventListener('click',()=>guide.classList.add('open'));
-    document.getElementById('closeGuide').addEventListener('click',()=>guide.classList.remove('open'));
-    guide.addEventListener('click',event=>{if(event.target===guide)guide.classList.remove('open')});
-    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-  </script>
+  <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 </body>
 </html>
