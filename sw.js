@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atia-android-v5';
+const CACHE_NAME = 'atia-android-v6';
 const APP_SHELL = [
   './',
   './index.html',
