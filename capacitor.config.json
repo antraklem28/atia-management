@@ -1,0 +1,6 @@
+{
+  "appId": "id.atia.management",
+  "appName": "ATIA Management",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

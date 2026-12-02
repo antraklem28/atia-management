@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="ATIA Management">
+<title>ATIA Taekwondo Management System</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --navy:#0f172a;
+  --navy2:#1e293b;
+  --navy3:#334155;
+  --gold:#c6a45e;
+  --gold-soft:#fbf6ec;
+  --gold-border:#e6d3a7;
+  --gold-ink:#7c5e24;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --bg:#f1f5f9;
+  --white:#ffffff;
+  --red:#dc2626;
+  --green:#16a34a;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 10px 25px -5px rgba(15,23,42,.08),0 8px 10px -6px rgba(15,23,42,.04);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior-y:contain;padding-bottom:env(safe-area-inset-bottom);line-height:1.45}
+
+/* LOGIN SCREEN */
+.loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top right,var(--navy2),var(--navy))}
+.loginCard{background:#fff;width:min(420px,100%);border-radius:20px;padding:34px 28px;box-shadow:0 25px 50px -12px rgba(0,0,0,.45);text-align:center;border:1px solid rgba(255,255,255,.1)}
+.loginLogoWrap{width:76px;height:76px;border-radius:20px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:28px;margin:0 auto 16px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.3)}
+.loginLogoWrap img{width:100%;height:100%;object-fit:cover}
+.loginTitle{font-size:22px;font-weight:800;color:var(--navy);margin:0 0 4px;letter-spacing:-.3px}
+.loginSub{font-size:12px;color:var(--muted);margin:0 0 24px;font-weight:500}
+.loginForm{text-align:left;display:flex;flex-direction:column;gap:14px}
+.loginErr{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;padding:10px 12px;border-radius:10px;display:none;font-weight:600}
+.loginHint{font-size:11px;color:var(--muted);margin-top:18px;background:var(--bg);padding:11px 12px;border-radius:10px;line-height:1.5;border:1px solid var(--line)}
+
+/* APP SHELL */
+.shell{min-height:100vh;display:flex}
+.sidebar{width:265px;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh;flex-shrink:0;border-right:1px solid rgba(255,255,255,.06)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}
+.brandLeft{display:flex;align-items:center;gap:12px;min-width:0}
+.brandMark{width:42px;height:42px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;flex-shrink:0;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.brandMark img{width:100%;height:100%;object-fit:cover}
+.brand{font-weight:800;letter-spacing:.8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{display:block;color:var(--gold);font-size:10px;letter-spacing:1.5px;margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.dojangSwitchBox{margin:16px 2px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 11px}
+.dojangSwitchHead{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dojangMiniLogo{width:24px;height:24px;border-radius:6px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:11px;font-weight:900;overflow:hidden;flex-shrink:0}
+.dojangMiniLogo img{width:100%;height:100%;object-fit:cover}
+.dojangSwitchBox label{display:block;font-size:9.5px;letter-spacing:1.2px;color:var(--gold);font-weight:700;text-transform:uppercase;margin:0}
+.dojangSwitch{width:100%;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;outline:none;cursor:pointer}
+.dojangSwitch option{background:var(--navy);color:#fff}
+.dojangSwitch:focus{border-color:var(--gold)}
+
+.sideLabel{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:1.6px;font-weight:700;margin:18px 10px 8px}
+.nav{display:flex;flex-direction:column;gap:3px;overflow:auto;padding-right:2px}
+.nav button{border:0;background:transparent;color:rgba(255,255,255,.75);font-size:13px;font-weight:500;text-align:left;padding:10px 12px;border-radius:10px;display:flex;gap:12px;align-items:center;cursor:pointer;touch-action:manipulation;transition:all .15s ease}
+.nav button span{width:20px;text-align:center;color:var(--gold);font-size:14px}
+.nav button.active{background:var(--navy3);color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--gold)}
+.nav button:hover:not(.active){background:rgba(255,255,255,.06);color:#fff}
+.sideFoot{margin-top:auto;color:rgba(255,255,255,.4);font-size:9px;line-height:1.7;letter-spacing:1.1px;padding:12px 6px 2px;border-top:1px solid rgba(255,255,255,.07)}
+
+.content{max-width:1550px;width:100%;padding:26px 34px;margin:0 auto;min-width:0}
+.topbar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;box-shadow:var(--shadow-sm)}
+.topLeft{display:flex;align-items:center;gap:14px;min-width:0}
+.topDojangLogo{width:54px;height:54px;border-radius:14px;background:var(--gold-soft);color:var(--gold-ink);border:1.5px solid var(--gold-border);display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0;overflow:hidden}
+.topDojangLogo img{width:100%;height:100%;object-fit:cover}
+.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--gold-ink);font-weight:700;text-transform:uppercase}
+h1{font-size:23px;margin:3px 0 2px;letter-spacing:-.4px;font-weight:800;color:var(--ink)}.muted{color:var(--muted);font-size:12px;margin:0}
+.profileWrap{display:flex;align-items:center;gap:12px}
+.profile{display:flex;align-items:center;gap:10px;font-size:12px}.profile small{display:block;color:var(--muted);margin-top:1px;font-size:11px}
+.avatar{width:38px;height:38px;border-radius:11px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid var(--gold-border);display:grid;place-items:center;font-weight:800}
+.logoutBtn{border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s}
+.logoutBtn:hover{background:#fee2e2}
+.activeDojangBadge{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid var(--gold-border);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-top:6px}
+
+.welcome{background:linear-gradient(120deg,var(--navy),var(--navy2));border-radius:18px;padding:28px 32px;color:white;display:flex;justify-content:space-between;align-items:center;min-height:150px;gap:18px;box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+.welcome::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);pointer-events:none}
+.goldText{color:var(--gold);font-size:10px;letter-spacing:1.7px;font-weight:700}.welcome h2{font-size:24px;margin:8px 0;font-weight:800;letter-spacing:-.3px}.welcome p{font-size:13px;color:rgba(255,255,255,.82);margin:0;max-width:620px}
+.welcomeVisual{width:80px;height:80px;border-radius:18px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:42px;flex-shrink:0;overflow:hidden;border:1.5px solid rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.welcomeVisual img{width:100%;height:100%;object-fit:cover}
+
+.sectionHead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 13px;gap:10px;flex-wrap:wrap}.sectionHead h3{font-size:16px;margin:0 0 3px;font-weight:750}
+.status{font-size:10px;letter-spacing:.9px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid var(--gold-border);padding:6px 11px;border-radius:30px;font-weight:700;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.statIcon{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid var(--gold-border);display:grid;place-items:center;font-size:14px;font-weight:800}
+.statValue{font-size:26px;font-weight:800;margin:12px 0 2px;letter-spacing:-.5px}.statLabel{font-size:12px;color:var(--muted);font-weight:500}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;box-shadow:var(--shadow-sm)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar input{flex:1;min-width:200px}
+.field,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;width:100%;font-size:13.5px;transition:border-color .15s,box-shadow .15s}
+.field:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,164,94,.2)}
+textarea{min-height:80px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.btn:hover,.btn:active{filter:brightness(1.08)}
+.btn.gold{background:var(--gold);color:#0f172a}.btn.light{background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}.btn.danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.btn.small{padding:7px 11px;font-size:11.5px;border-radius:8px}
+.installBtn{background:var(--gold);color:var(--navy);border:0;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer;display:none;flex-shrink:0}
+.installBtn.show{display:inline-flex;align-items:center;gap:5px}
+
+.tableWrap{overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:740px;font-size:12.5px}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f8fafc;color:#475569;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+tbody tr:hover{background:#f8fafc}
+tr:last-child td{border-bottom:0}.empty{text-align:center;color:var(--muted);padding:34px}.actions{display:flex;gap:6px}
+.schedBadge{display:inline-block;background:var(--gold-soft);color:var(--gold-ink);border:1px solid var(--gold-border);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;margin:1px 3px 1px 0}
+
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.formGroup label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:6px}.formGroup.full{grid-column:1/-1}
+.schedCard{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;grid-column:1/-1}
+.schedCardTitle{font-size:11px;font-weight:800;color:var(--gold-ink);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.schedRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.modal.show{display:flex}
+.modalCard{background:#fff;border-radius:18px;padding:24px;width:min(700px,100%);max-height:88vh;overflow:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
+.modalHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}.modalHead h2{font-size:18px;margin:0;font-weight:800}
+.close{border:0;background:#f1f5f9;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700;color:#475569}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:8px}
+.notice{padding:13px 15px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold-border);color:var(--gold-ink);font-size:12px;margin-top:14px;line-height:1.55}
+.hidden{display:none!important}
+footer{text-align:center;color:#94a3b8;font-size:10px;letter-spacing:1.3px;margin:32px 0 16px;font-weight:600}
+.bottomNav{display:none}
+
+/* SETTINGS CARDS & LOGO SEPARATION */
+.settingsSectionTitle{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:16px;font-weight:800}
+.stepBadge{width:24px;height:24px;border-radius:7px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}
+.themeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.themeOpt{border:2px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;text-align:left;background:#fff;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--ink);transition:all .15s}
+.themeOpt.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:var(--shadow-sm)}
+.swatch{width:26px;height:26px;border-radius:8px;flex-shrink:0;border:1px solid rgba(0,0,0,.15)}
+
+.logoSplitGrid{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;margin-top:14px}
+.logoBoxPanel{border:1px solid var(--line);border-radius:14px;padding:16px;background:#f8fafc}
+.logoBoxHead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.logoBoxTag{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--gold-soft);color:var(--gold-ink);border:1px solid var(--gold-border);font-weight:700}
+.logoPreviewBox{display:flex;align-items:center;gap:14px;padding:12px;border:1.5px dashed #cbd5e1;border-radius:12px;background:#fff;margin-top:10px}
+.logoPreviewImg{width:62px;height:62px;border-radius:14px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:19px;overflow:hidden;flex-shrink:0;border:1px solid var(--line)}
+.logoPreviewImg img{width:100%;height:100%;object-fit:cover}
+.dojangLogoList{display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:310px;overflow:auto;padding-right:2px}
+.dojangLogoCard{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff}
+
+@media(max-width:1050px){.sidebar{width:230px}.content{padding:22px 20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.logoSplitGrid{grid-template-columns:1fr}}
+@media(max-width:720px){
+  .shell{display:block;padding-bottom:70px}
+  .sidebar{position:sticky;z-index:10;top:0;width:100%;height:auto;min-height:0;padding:11px 12px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.15);padding-top:max(11px,env(safe-area-inset-top))}
+  .brandrow{margin-bottom:8px}.sideLabel,.sideFoot{display:none}
+  .dojangSwitchBox{margin:0 0 8px;padding:7px 10px;display:flex;align-items:center;gap:8px}
+  .dojangSwitchHead{margin:0}
+  .dojangSwitchBox label{white-space:nowrap;font-size:10px}
+  .dojangSwitch{padding:6px 8px;font-size:12px}
+  .nav{flex-direction:row;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+  .nav button{white-space:nowrap;flex-shrink:0;padding:9px 11px;font-size:12px}
+  .nav button.active{box-shadow:inset 0 -2.5px 0 var(--gold)}
+  .content{padding:16px 13px}.topbar{padding:14px 16px;align-items:flex-start;flex-wrap:wrap}
+  .welcome{padding:20px;min-height:125px}.welcome h2{font-size:20px}.welcomeVisual{width:58px;height:58px;font-size:32px}
+  .formGrid,.schedRow{grid-template-columns:1fr}.formGroup.full{grid-column:auto}.panel{padding:14px}
+  .bottomNav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid rgba(255,255,255,.15);z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  .bottomNav button{background:none;border:0;color:rgba(255,255,255,.65);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;cursor:pointer;flex:1}
+  .bottomNav button span{font-size:16px}
+  .bottomNav button.active{color:var(--gold);font-weight:700}
+}
+@media(max-width:400px){.stats{gap:9px}.stat{padding:12px}.statValue{font-size:21px}.profile{font-size:10px}}
+</style>
+</head>
+<body>
+
+<!-- HALAMAN LOGIN -->
+<div id="loginScreen" class="loginScreen hidden">
+  <div class="loginCard">
+    <div class="loginLogoWrap" id="loginLogoBox">AT</div>
+    <h2 class="loginTitle" id="loginAppTitle">ATIA INDONESIA</h2>
+    <p class="loginSub" id="loginAppSub">Taekwondo Management System</p>
+    <div id="loginErr" class="loginErr">Username atau password salah!</div>
+    <form id="loginForm" class="loginForm">
+      <div class="formGroup">
+        <label>Username</label>
+        <input class="field" id="loginUser" type="text" placeholder="Masukkan username" autocomplete="username" required>
+      </div>
+      <div class="formGroup">
+        <label>Password</label>
+        <input class="field" id="loginPass" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+      </div>
+      <button class="btn gold" type="submit" style="width:100%;padding:12px;font-size:13.5px;margin-top:4px">Masuk ke Dashboard →</button>
+    </form>
+    <div class="loginHint">
+      Login Default: <b>admin</b> / <b>atia123</b><br>
+      <span style="font-size:10.5px">(Username & password dapat diubah di menu Pengaturan)</span>
+    </div>
+  </div>
+</div>
+
+<!-- APLIKASI UTAMA -->
+<main class="shell hidden" id="appShell">
+<aside class="sidebar">
+ <div class="brandrow">
+   <div class="brandLeft">
+     <div class="brandMark" id="sideDashLogo">AT</div>
+     <div class="brand"><div id="sideBrandTitle">ATIA</div><span id="sideBrandSub">INDONESIA</span></div>
+   </div>
+   <button id="installAppBtn" class="installBtn" type="button">⬇ Install</button>
+ </div>
+ <div class="dojangSwitchBox">
+   <div class="dojangSwitchHead">
+     <div class="dojangMiniLogo" id="sideDojangLogo">🥋</div>
+     <label for="dojangSelector">Unit Dojang Aktif:</label>
+   </div>
+   <select id="dojangSelector" class="dojangSwitch" onchange="setSelectedDojang(this.value)">
+     <option value="ALL">Semua Dojang (Gabungan)</option>
+   </select>
+ </div>
+ <div class="sideLabel">MENU UTAMA</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-menu="Dashboard"><span>⌂</span>Dashboard</button>
+  <button data-menu="Data Atlet"><span>♙</span>Data Atlet</button>
+  <button data-menu="Data Pelatih"><span>♟</span>Data Pelatih</button>
+  <button data-menu="Dojang"><span>⌂</span>Dojang</button>
+  <button data-menu="Absensi"><span>✓</span>Absensi</button>
+  <button data-menu="Keuangan"><span>Rp</span>Keuangan</button>
+  <button data-menu="Kompetisi"><span>🏅</span>Kompetisi</button>
+  <button data-menu="Ujian UKT"><span>🥋</span>Ujian UKT</button>
+  <button data-menu="Perkembangan"><span>↗</span>Perkembangan</button>
+  <button data-menu="WhatsApp Center"><span>◉</span>WhatsApp Center</button>
+  <button data-menu="Laporan"><span>▤</span>Laporan</button>
+  <button data-menu="Pengaturan"><span>⚙</span>Pengaturan</button>
+ </nav>
+ <div class="sideFoot" id="sideFootText">TAEKWONDO MANAGEMENT<br>SYSTEM • PROFESSIONAL EDITION</div>
+</aside>
+<section class="content">
+ <header class="topbar">
+   <div class="topLeft">
+     <div class="topDojangLogo" id="topHeaderLogo">AT</div>
+     <div>
+       <div class="eyebrow" id="topEyebrow">ATIA TAEKWONDO MANAGEMENT SYSTEM</div>
+       <h1 id="pageTitle">Dashboard</h1>
+       <p class="muted" id="pageSubtitle">Ringkasan administrasi jaringan dojang.</p>
+       <div id="dojangBadge" class="activeDojangBadge">📍 Menampilkan: Semua Dojang</div>
+     </div>
+   </div>
+   <div class="profileWrap">
+     <div class="profile"><div class="avatar" id="userAvatar">A</div><div><b id="userDisplayName">Administrator</b><small>Super Admin</small></div></div>
+     <button class="logoutBtn" type="button" onclick="logout()">Keluar</button>
+   </div>
+ </header>
+ <div id="view"></div>
+ <footer id="appFooter">ATIA TAEKWONDO INDONESIA • ONE SYSTEM. ALL DOJANGS.</footer>
+</section>
+</main>
+
+<nav class="bottomNav hidden" id="bottomNav">
+  <button class="active" data-menu="Dashboard"><span>⌂</span>Home</button>
+  <button data-menu="Data Atlet"><span>♙</span>Atlet</button>
+  <button data-menu="Absensi"><span>✓</span>Absensi</button>
+  <button data-menu="Keuangan"><span>Rp</span>Keuangan</button>
+  <button data-menu="Pengaturan"><span>⚙</span>Pengaturan</button>
+</nav>
+
+<div class="modal" id="modal"><div class="modalCard"><div class="modalHead"><h2 id="modalTitle">Tambah Data</h2><button class="close" type="button" onclick="closeModal()">✕</button></div><form id="dataForm"><div class="formGrid" id="formFields"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="btn light" type="button" onclick="closeModal()">Batal</button><button class="btn gold" type="submit">Simpan Data</button></div></form></div></div>
+
+<script>
+const STORE='atia_management_v1';
+const DJ_KEY='atia_selected_dojang_v1';
+const CFG_KEY='atia_app_config_v1';
+const AUTH_KEY='atia_auth_session_v1';
+
+const THEMES={
+  navy:{name:'Navy Gold (Default)',navy:'#0f172a',navy2:'#1e293b',navy3:'#334155',gold:'#c6a45e',goldSoft:'#fbf6ec',goldBorder:'#e6d3a7',goldInk:'#7c5e24',bg:'#f1f5f9'},
+  crimson:{name:'Merah Taekwondo',navy:'#3b0d14',navy2:'#691824',navy3:'#7d1d2b',gold:'#e0a943',goldSoft:'#fdf4e3',goldBorder:'#f3d399',goldInk:'#8a5a08',bg:'#faf5f5'},
+  emerald:{name:'Hijau Emerald',navy:'#0d2e24',navy2:'#184d3d',navy3:'#20634f',gold:'#d4af37',goldSoft:'#f9f4df',goldBorder:'#e5d59c',goldInk:'#785f0c',bg:'#f3f7f5'},
+  royal:{name:'Biru Royal',navy:'#102542',navy2:'#1d4275',navy3:'#265391',gold:'#38bdf8',goldSoft:'#f0f9ff',goldBorder:'#bae6fd',goldInk:'#0369a1',bg:'#f1f5f9'},
+  charcoal:{name:'Hitam Elegan',navy:'#18181b',navy2:'#27272a',navy3:'#3f3f46',gold:'#eab308',goldSoft:'#fefce8',goldBorder:'#fef08a',goldInk:'#854d0e',bg:'#f4f4f5'}
+};
+
+const defaultConfig={
+  dashboardName:'ATIA',
+  dashboardSub:'INDONESIA',
+  dashboardFullTitle:'ATIA TAEKWONDO MANAGEMENT SYSTEM',
+  welcomeTitle:'Selamat datang di ATIA.',
+  theme:'navy',
+  dashboardLogo:'',
+  dojangLogos:{},
+  authUser:'admin',
+  authPass:'atia123',
+  adminName:'Administrator'
+};
+
+const schemas={
+'Data Atlet':[['id','ID Atlet'],['nama','Nama Lengkap'],['nis','NIK / NIS'],['gender','Jenis Kelamin','select','Laki-laki|Perempuan'],['lahir','Tanggal Lahir','date'],['sekolah','Sekolah'],['dojang','Dojang'],['kelas','Kelas'],['sabuk','Tingkat Sabuk'],['kategori','Kategori'],['telepon','No. HP Atlet'],['orangtua','Nama Orang Tua'],['hpOrtu','No. HP Orang Tua'],['alamat','Alamat','textarea'],['status','Status','select','Aktif|Nonaktif']],
+'Data Pelatih':[['nama','Nama Pelatih'],['sabuk','Dan / Tingkat'],['dojang','Dojang'],['telepon','No. HP'],['email','Email'],['status','Status','select','Aktif|Nonaktif']],
+'Dojang':[
+  ['nama','Nama Dojang'],
+  ['sekolah','Sekolah / Lokasi'],
+  ['alamat','Alamat','textarea'],
+  ['hari1','Hari Latihan 1'],
+  ['jam1','Jam Latihan 1'],
+  ['hari2','Hari Latihan 2'],
+  ['jam2','Jam Latihan 2'],
+  ['hari3','Hari Latihan 3'],
+  ['jam3','Jam Latihan 3'],
+  ['pelatih','Pelatih'],
+  ['telepon','Kontak'],
+  ['status','Status','select','Aktif|Nonaktif']
+],
+'Absensi':[['tanggal','Tanggal','date'],['atlet','Nama Atlet'],['dojang','Dojang'],['status','Kehadiran','select','Hadir|Izin|Sakit|Alpa'],['catatan','Catatan','textarea']],
+'Keuangan':[['tanggal','Tanggal','date'],['atlet','Nama Atlet'],['dojang','Dojang'],['jenis','Jenis Transaksi','select','Iuran Bulanan|Pendaftaran|Seragam|Ujian UKT|Kompetisi|Lainnya'],['nominal','Nominal (Rp)','number'],['status','Status','select','Lunas|Belum Lunas'],['catatan','Keterangan','textarea']],
+'Kompetisi':[['nama','Nama Kompetisi'],['tanggal','Tanggal','date'],['lokasi','Lokasi'],['atlet','Nama Atlet'],['dojang','Dojang'],['kategori','Kategori'],['nomor','Nomor Pertandingan'],['hasil','Hasil / Medali'],['catatan','Catatan','textarea']],
+'Ujian UKT':[['tanggal','Tanggal Ujian','date'],['atlet','Nama Atlet'],['dojang','Dojang'],['sabukAwal','Sabuk Awal'],['sabukTujuan','Sabuk Tujuan'],['hasil','Hasil','select','Lulus|Belum Lulus|Ditunda'],['catatan','Catatan','textarea']],
+'Perkembangan':[['tanggal','Tanggal Penilaian','date'],['atlet','Nama Atlet'],['dojang','Dojang'],['teknik','Teknik (0-100)','number'],['fisik','Fisik (0-100)','number'],['disiplin','Disiplin (0-100)','number'],['poomsae','Poomsae (0-100)','number'],['kyorugi','Kyorugi (0-100)','number'],['catatan','Catatan Pelatih','textarea']],
+'WhatsApp Center':[['judul','Judul Pesan'],['dojang','Dojang'],['penerima','Penerima / Grup'],['telepon','Nomor WhatsApp tujuan'],['pesan','Isi Pesan','textarea']]
+};
+
+let db=loadDB(),cfg=loadConfig(),current='Dashboard',editing=null,selectedDojang=localStorage.getItem(DJ_KEY)||'ALL';
+
+function loadDB(){
+  try{
+    let parsed=JSON.parse(localStorage.getItem(STORE))||{};
+    if(Array.isArray(parsed['Dojang'])){
+      parsed['Dojang']=parsed['Dojang'].map(d=>{
+        if(d.hari&&!d.hari1)d.hari1=d.hari;
+        if(d.jam&&!d.jam1)d.jam1=d.jam;
+        return d;
+      });
+    }
+    return parsed;
+  }catch(e){return {}}
+}
+function saveDB(){localStorage.setItem(STORE,JSON.stringify(db));}
+function loadConfig(){
+  try{
+    let saved=JSON.parse(localStorage.getItem(CFG_KEY))||{};
+    return {...defaultConfig,...saved,dojangLogos:{...(saved.dojangLogos||{})}};
+  }catch(e){return {...defaultConfig,dojangLogos:{}}}
+}
+function saveConfig(){
+  localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
+  applyBrandingAndTheme();
+}
+
+function rows(name){return db[name]||[]}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+function applyBrandingAndTheme(){
+  const t=THEMES[cfg.theme]||THEMES.navy;
+  const r=document.documentElement.style;
+  r.setProperty('--navy',t.navy);
+  r.setProperty('--navy2',t.navy2);
+  r.setProperty('--navy3',t.navy3);
+  r.setProperty('--gold',t.gold);
+  r.setProperty('--gold-soft',t.goldSoft);
+  r.setProperty('--gold-border',t.goldBorder);
+  r.setProperty('--gold-ink',t.goldInk);
+  r.setProperty('--bg',t.bg);
+  let metaTheme=document.querySelector('meta[name="theme-color"]');
+  if(metaTheme)metaTheme.setAttribute('content',t.navy);
+
+  const initials=(cfg.dashboardName||'AT').slice(0,2).toUpperCase();
+  const dashLogoHTML=cfg.dashboardLogo?`<img src="${cfg.dashboardLogo}" alt="Logo Utama">`:esc(initials);
+
+  document.getElementById('loginLogoBox').innerHTML=dashLogoHTML;
+  document.getElementById('loginAppTitle').textContent=(cfg.dashboardName||'ATIA')+' '+(cfg.dashboardSub||'');
+  document.getElementById('loginAppSub').textContent=cfg.dashboardFullTitle||'Taekwondo Management System';
+
+  document.getElementById('sideDashLogo').innerHTML=dashLogoHTML;
+  document.getElementById('sideBrandTitle').textContent=cfg.dashboardName||'ATIA';
+  document.getElementById('sideBrandSub').textContent=cfg.dashboardSub||'INDONESIA';
+  document.getElementById('topEyebrow').textContent=cfg.dashboardFullTitle||'ATIA TAEKWONDO MANAGEMENT SYSTEM';
+  document.getElementById('userDisplayName').textContent=cfg.adminName||'Administrator';
+  document.getElementById('userAvatar').textContent=(cfg.adminName||'A').slice(0,1).toUpperCase();
+  document.getElementById('appFooter').textContent=(cfg.dashboardFullTitle||'ATIA TAEKWONDO INDONESIA')+' • ONE SYSTEM. ALL DOJANGS.';
+  document.title=cfg.dashboardFullTitle||'ATIA Taekwondo Management System';
+
+  const activeDjLogo=selectedDojang!=='ALL'?(cfg.dojangLogos[selectedDojang]||''):'';
+  const sideDjBox=document.getElementById('sideDojangLogo');
+  const topHeaderBox=document.getElementById('topHeaderLogo');
+  if(sideDjBox){
+    sideDjBox.innerHTML=activeDjLogo?`<img src="${activeDjLogo}" alt="Logo Dojang">`:'🥋';
+  }
+  if(topHeaderBox){
+    if(selectedDojang!=='ALL'){
+      topHeaderBox.innerHTML=activeDjLogo
+        ?`<img src="${activeDjLogo}" alt="Logo Dojang">`
+        :esc(selectedDojang.slice(0,2).toUpperCase());
+    }else{
+      topHeaderBox.innerHTML=dashLogoHTML;
+    }
+  }
+}
+
+/* AUTH / LOGIN */
+function checkAuth(){
+  const isLogged=sessionStorage.getItem(AUTH_KEY)==='1'||localStorage.getItem(AUTH_KEY)==='1';
+  document.getElementById('loginScreen').classList.toggle('hidden',isLogged);
+  document.getElementById('appShell').classList.toggle('hidden',!isLogged);
+  document.getElementById('bottomNav').classList.toggle('hidden',!isLogged);
+  applyBrandingAndTheme();
+  if(isLogged)render();
+}
+
+document.getElementById('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(u===cfg.authUser && p===cfg.authPass){
+    sessionStorage.setItem(AUTH_KEY,'1');
+    localStorage.setItem(AUTH_KEY,'1');
+    document.getElementById('loginErr').style.display='none';
+    document.getElementById('loginPass').value='';
+    checkAuth();
+  }else{
+    document.getElementById('loginErr').style.display='block';
+  }
+});
+
+function logout(){
+  sessionStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(AUTH_KEY);
+  checkAuth();
+}
+
+function getRowDojang(name,r){
+  if(name==='Dojang')return String(r.nama||'').trim();
+  if(r.dojang)return String(r.dojang).trim();
+  if(r.atlet||r.atletId){
+    let a=rows('Data Atlet').find(x=>(r.atletId&&String(x.id)===String(r.atletId))||String(x.nama)===String(r.atlet));
+    if(a&&a.dojang)return String(a.dojang).trim();
+  }
+  return '';
+}
+
+function getAllDojangNames(){
+  let set=new Set();
+  rows('Dojang').forEach(d=>{if(d.nama)set.add(String(d.nama).trim())});
+  Object.keys(schemas).forEach(k=>{
+    rows(k).forEach(r=>{
+      let dj=getRowDojang(k,r);
+      if(dj)set.add(dj);
+    });
+  });
+  return Array.from(set).sort((a,b)=>a.localeCompare(b));
+}
+
+function syncDojangSelector(){
+  let sel=document.getElementById('dojangSelector');
+  if(!sel)return;
+  let names=getAllDojangNames();
+  if(selectedDojang!=='ALL'&&!names.includes(selectedDojang)){
+    selectedDojang='ALL';
+    localStorage.setItem(DJ_KEY,'ALL');
+  }
+  sel.innerHTML=`<option value="ALL">Semua Dojang (${names.length} Unit)</option>`+
+    names.map(n=>`<option value="${esc(n)}" ${selectedDojang===n?'selected':''}>Dojang: ${esc(n)}</option>`).join('');
+  let badge=document.getElementById('dojangBadge');
+  if(badge){
+    badge.textContent=selectedDojang==='ALL'?'📍 Menampilkan: Semua Dojang (Gabungan)':'📍 Unit Dojang Aktif: '+selectedDojang;
+  }
+  applyBrandingAndTheme();
+}
+
+function setSelectedDojang(val){
+  selectedDojang=val||'ALL';
+  localStorage.setItem(DJ_KEY,selectedDojang);
+  syncDojangSelector();
+  render();
+}
+
+function filteredRowsWithIndex(name){
+  let all=rows(name);
+  let mapped=all.map((r,idx)=>({r,idx}));
+  if(selectedDojang==='ALL')return mapped;
+  return mapped.filter(item=>getRowDojang(name,item.r)===selectedDojang);
+}
+
+function filteredRows(name){
+  return filteredRowsWithIndex(name).map(x=>x.r);
+}
+
+function setPage(name){
+  current=name;
+  document.querySelectorAll('[data-menu]').forEach(b=>b.classList.toggle('active',b.dataset.menu===name));
+  document.getElementById('pageTitle').textContent=name==='Dashboard'?(cfg.dashboardName+' Dashboard'):name;
+  document.getElementById('pageSubtitle').textContent=name==='Dashboard'?'Ringkasan administrasi jaringan dojang.':'Kelola dan perbarui data '+name+'.';
+  window.scrollTo({top:0,behavior:'smooth'});
+  render();
+}
+document.querySelectorAll('[data-menu]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.menu)));
+
+function render(){
+ syncDojangSelector();
+ const v=document.getElementById('view');
+ const isAll=selectedDojang==='ALL';
+ const djLabel=isAll?'Semua Dojang':'Dojang '+selectedDojang;
+ document.getElementById('pageTitle').textContent=current==='Dashboard'?(cfg.dashboardName+' Dashboard'):current;
+
+ if(current==='Dashboard'){
+   let athletes=filteredRows('Data Atlet'),dojang=filteredRows('Dojang'),att=filteredRows('Absensi'),unpaid=filteredRows('Keuangan').filter(x=>x.status==='Belum Lunas');
+   let activeLogo=isAll?cfg.dashboardLogo:(cfg.dojangLogos[selectedDojang]||cfg.dashboardLogo);
+   let visualHTML=activeLogo?`<img src="${activeLogo}" alt="Logo">`:'🥋';
+   v.innerHTML=`<div class="welcome"><div><div class="goldText">${isAll?esc(cfg.dashboardFullTitle):'UNIT DOJANG • '+esc(selectedDojang.toUpperCase())}</div><h2>${isAll?esc(cfg.welcomeTitle):'Dojang '+esc(selectedDojang)}</h2><p>${isAll?'Menampilkan rekap gabungan seluruh dojang. Pilih dojang di menu samping untuk memisahkan data per unit dojang.':'Data atlet, jadwal latihan, absensi, keuangan, ujian, dan laporan difilter khusus untuk Dojang '+esc(selectedDojang)+'.'}</p></div><div class="welcomeVisual">${visualHTML}</div></div><div class="sectionHead"><div><h3>Ringkasan ${esc(djLabel)}</h3><p class="muted">Statistik data tersimpan sesuai filter unit dojang.</p></div><span class="status">${isAll?'SEMUA DOJANG':'FILTER: '+esc(selectedDojang.toUpperCase())}</span></div><div class="stats">${stat('♙',athletes.length,'Total Atlet')}${stat('⌂',isAll?dojang.length:1,isAll?'Total Dojang':'Dojang Terpilih')}${stat('✓',att.length,'Catatan Absensi')}${stat('Rp',unpaid.length,'Tagihan Belum Lunas')}</div><div class="sectionHead"><div><h3>Modul Administrasi (${esc(djLabel)})</h3><p class="muted">Pilih modul untuk mulai mengelola administrasi.</p></div></div><div class="stats">${['Data Atlet','Data Pelatih','Dojang','Absensi','Keuangan','Kompetisi','Ujian UKT','Perkembangan'].map((n,i)=>`<button class="btn light" style="text-align:left;padding:17px;font-weight:700" onclick="setPage('${n}')">${['♙','♟','⌂','✓','Rp','🏅','🥋','↗'][i]} &nbsp; ${n} →</button>`).join('')}</div>`;
+   return;
+ }
+
+ if(current==='Pengaturan'){
+   let allDojangs=getAllDojangNames();
+   let dashLogoPreview=cfg.dashboardLogo?`<img src="${cfg.dashboardLogo}" alt="Logo Dashboard">`:esc((cfg.dashboardName||'AT').slice(0,2).toUpperCase());
+   v.innerHTML=`
+   <div class="panel">
+     <h3 class="settingsSectionTitle"><span class="stepBadge">1</span> Identitas & Nama Dashboard</h3>
+     <p class="muted">Atur nama utama organisasi/sistem, subjudul sidebar, dan judul sambutan di halaman utama.</p>
+     <div class="formGrid" style="margin-top:14px">
+       <div class="formGroup"><label>Nama Singkat Dashboard / Sidebar</label><input class="field" id="cfgDashName" value="${esc(cfg.dashboardName)}" placeholder="Contoh: ATIA"></div>
+       <div class="formGroup"><label>Subjudul Sidebar</label><input class="field" id="cfgDashSub" value="${esc(cfg.dashboardSub)}" placeholder="Contoh: INDONESIA"></div>
+       <div class="formGroup"><label>Judul Lengkap Sistem</label><input class="field" id="cfgDashFull" value="${esc(cfg.dashboardFullTitle)}" placeholder="Contoh: ATIA TAEKWONDO MANAGEMENT SYSTEM"></div>
+       <div class="formGroup"><label>Judul Sambutan Halaman Utama</label><input class="field" id="cfgWelcome" value="${esc(cfg.welcomeTitle)}" placeholder="Contoh: Selamat datang di ATIA."></div>
+     </div>
+     <div style="margin-top:14px"><button class="btn gold" onclick="saveIdentitySettings()">Simpan Identitas Dashboard</button></div>
+   </div>
+
+   <div class="panel">
+     <h3 class="settingsSectionTitle"><span class="stepBadge">2</span> Tema Warna Aplikasi</h3>
+     <p class="muted">Pilih palet warna profesional sesuai identitas organisasi Anda.</p>
+     <div class="themeGrid">
+       ${Object.entries(THEMES).map(([key,t])=>`
+         <button type="button" class="themeOpt ${cfg.theme===key?'active':''}" onclick="selectTheme('${key}')">
+           <span class="swatch" style="background:linear-gradient(135deg,${t.navy} 60%,${t.gold} 60%)"></span>
+           <span>${esc(t.name)}</span>
+         </button>
+       `).join('')}
+     </div>
+   </div>
+
+   <div class="panel">
+     <h3 class="settingsSectionTitle"><span class="stepBadge">3</span> Manajemen Logo (Dashboard Utama vs Unit Dojang)</h3>
+     <p class="muted">Logo Dashboard dan Logo masing-masing Dojang dipisahkan agar identitas pusat dan setiap cabang dojang tampil profesional.</p>
+     <div class="logoSplitGrid">
+       <div class="logoBoxPanel">
+         <div class="logoBoxHead">
+           <span>Logo Utama Dashboard</span>
+           <span class="logoBoxTag">Pusat / Sistem</span>
+         </div>
+         <p class="muted" style="font-size:11.5px">Tampil di Halaman Login, Sidebar kiri atas, dan Header saat mode "Semua Dojang" aktif.</p>
+         <div class="logoPreviewBox">
+           <div class="logoPreviewImg">${dashLogoPreview}</div>
+           <div style="flex:1;min-width:0">
+             <div style="font-size:13px;font-weight:700;margin-bottom:4px">${esc(cfg.dashboardName)} Logo</div>
+             <div class="muted" style="font-size:11px;margin-bottom:9px">PNG / JPG / SVG (Rasio 1:1)</div>
+             <div style="display:flex;gap:7px;flex-wrap:wrap">
+               <label class="btn small" for="uploadDashLogo">Upload Logo Dashboard</label>
+               <input id="uploadDashLogo" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event,'DASHBOARD')">
+               ${cfg.dashboardLogo?`<button type="button" class="btn danger small" onclick="removeDashLogo()">Hapus</button>`:''}
+             </div>
+           </div>
+         </div>
+       </div>
+
+       <div class="logoBoxPanel">
+         <div class="logoBoxHead">
+           <span>Logo Khusus Unit Dojang</span>
+           <span class="logoBoxTag">${allDojangs.length} Dojang</span>
+         </div>
+         <p class="muted" style="font-size:11.5px">Tampil di Header Atas, Pemilih Unit Dojang, dan Kartu Utama saat dojang terkait dipilih.</p>
+         ${allDojangs.length?`<div class="dojangLogoList">${allDojangs.map((dj,idx)=>{
+           let djLogo=cfg.dojangLogos[dj]||'';
+           let prev=djLogo?`<img src="${djLogo}" alt="${esc(dj)}">`:esc(dj.slice(0,2).toUpperCase());
+           return `<div class="dojangLogoCard">
+             <div style="display:flex;align-items:center;gap:10px;min-width:0">
+               <div class="logoPreviewImg" style="width:44px;height:44px;font-size:14px">${prev}</div>
+               <div style="min-width:0">
+                 <b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(dj)}</b>
+                 <small class="muted" style="font-size:11px">${djLogo?'✓ Logo Dojang aktif':'Menggunakan inisial dojang'}</small>
+               </div>
+             </div>
+             <div style="display:flex;gap:6px;flex-shrink:0">
+               <label class="btn light small" for="djLogo_${idx}">Upload Logo</label>
+               <input id="djLogo_${idx}" type="file" accept="image/*" class="hidden" onchange="handleDojangLogoUpload(event,${idx})">
+               ${djLogo?`<button type="button" class="btn danger small" onclick="removeDojangLogo(${idx})" title="Hapus Logo Dojang">✕</button>`:''}
+             </div>
+           </div>`;
+         }).join('')}</div>`:`<div class="notice" style="margin-top:10px">Belum ada Dojang terdaftar. Tambahkan data di menu <b>Dojang</b> terlebih dahulu untuk mengunggah logo masing-masing dojang.</div>`}
+       </div>
+     </div>
+   </div>
+
+   <div class="panel">
+     <h3 class="settingsSectionTitle"><span class="stepBadge">4</span> Keamanan Akun Login</h3>
+     <p class="muted">Ubah username, password login, dan nama tampilan administrator.</p>
+     <div class="formGrid" style="margin-top:14px">
+       <div class="formGroup"><label>Nama Tampilan Admin</label><input class="field" id="cfgAdminName" value="${esc(cfg.adminName)}"></div>
+       <div class="formGroup"><label>Username Login</label><input class="field" id="cfgAuthUser" value="${esc(cfg.authUser)}"></div>
+       <div class="formGroup full"><label>Password Login Baru</label><input class="field" id="cfgAuthPass" type="text" value="${esc(cfg.authPass)}"></div>
+     </div>
+     <div style="margin-top:14px"><button class="btn gold" onclick="saveAuthSettings()">Simpan Pengaturan Login</button></div>
+   </div>
+
+   <div class="panel">
+     <h3 class="settingsSectionTitle"><span class="stepBadge">5</span> Cadangkan & Pulihkan Data (${esc(djLabel)})</h3>
+     <p class="muted">Ekspor atau pulihkan seluruh database beserta pengaturan identitas, tema, dan logo.</p>
+     <div class="toolbar" style="margin-top:14px">
+       <button class="btn gold" onclick="backup(false)">Unduh Backup Lengkap (JSON)</button>
+       ${!isAll?`<button class="btn" onclick="backup(true)">Unduh Backup Khusus ${esc(selectedDojang)} (JSON)</button>`:''}
+       <label class="btn light" for="restoreFile">Pulihkan Backup JSON</label>
+       <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restore(event)">
+       <button class="btn danger" onclick="clearAll()">Hapus Semua Data</button>
+     </div>
+   </div>`;
+   return;
+ }
+
+ if(current==='Laporan'){
+   let names=Object.keys(schemas);
+   v.innerHTML=`<div class="panel"><h3>Unduh Laporan CSV (${esc(djLabel)})</h3><p class="muted">Ekspor data ${esc(djLabel)} ke format CSV (kompatibel dengan Microsoft Excel / WPS Office Android).</p><div class="toolbar" style="margin-top:18px"><select id="reportType" class="field">${names.map(n=>`<option>${n}</option>`).join('')}</select><button class="btn gold" onclick="exportCSV(document.getElementById('reportType').value)">Unduh CSV (${esc(djLabel)})</button></div><div class="notice">File CSV yang diunduh otomatis mengikuti filter <b>${esc(djLabel)}</b> yang sedang aktif.</div></div>`;
+   return;
+ }
+
+ if(current==='WhatsApp Center'){
+   v.innerHTML=`<div class="panel"><div class="sectionHead" style="margin:0 0 14px"><div><h3>Template Pesan WhatsApp (${esc(djLabel)})</h3><p class="muted">Simpan template pesan per dojang, lalu kirim langsung lewat WhatsApp.</p></div><button class="btn gold" onclick="openAdd()">＋ Tambah Template</button></div>${tableView(current)}</div>`;
+   return;
+ }
+
+ v.innerHTML=`<div class="panel"><div class="sectionHead" style="margin:0 0 14px"><div><h3>${current} — ${esc(djLabel)}</h3><p class="muted">Tambah, ubah, cari, atau hapus data ${current.toLowerCase()} pada ${esc(djLabel)}.</p></div><button class="btn gold" onclick="openAdd()">＋ Tambah Data</button></div>${tableView(current)}</div>`;
+}
+
+/* SETTINGS ACTIONS */
+function saveIdentitySettings(){
+  cfg.dashboardName=document.getElementById('cfgDashName').value.trim()||'ATIA';
+  cfg.dashboardSub=document.getElementById('cfgDashSub').value.trim()||'INDONESIA';
+  cfg.dashboardFullTitle=document.getElementById('cfgDashFull').value.trim()||'ATIA TAEKWONDO MANAGEMENT SYSTEM';
+  cfg.welcomeTitle=document.getElementById('cfgWelcome').value.trim()||'Selamat datang di ATIA.';
+  saveConfig();
+  render();
+  alert('Identitas dan nama dashboard berhasil diperbarui.');
+}
+
+function selectTheme(themeKey){
+  if(!THEMES[themeKey])return;
+  cfg.theme=themeKey;
+  saveConfig();
+  render();
+}
+
+function saveAuthSettings(){
+  const u=document.getElementById('cfgAuthUser').value.trim();
+  const p=document.getElementById('cfgAuthPass').value;
+  const n=document.getElementById('cfgAdminName').value.trim()||'Administrator';
+  if(!u||!p){alert('Username dan password tidak boleh kosong.');return;}
+  cfg.authUser=u;
+  cfg.authPass=p;
+  cfg.adminName=n;
+  saveConfig();
+  render();
+  alert('Akun login berhasil diperbarui.');
+}
+
+function compressImageToDataURL(file,maxSize,callback){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      if(w>maxSize||h>maxSize){
+        if(w>h){h=Math.round(h*maxSize/w);w=maxSize;}
+        else{w=Math.round(w*maxSize/h);h=maxSize;}
+      }
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      callback(canvas.toDataURL('image/png',0.88));
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleLogoUpload(e,target){
+  const f=e.target.files[0];
+  if(!f)return;
+  compressImageToDataURL(f,256,dataUrl=>{
+    if(target==='DASHBOARD'){
+      cfg.dashboardLogo=dataUrl;
+      saveConfig();
+      render();
+    }
+  });
+}
+
+function removeDashLogo(){
+  cfg.dashboardLogo='';
+  saveConfig();
+  render();
+}
+
+function handleDojangLogoUpload(e,idx){
+  const f=e.target.files[0];
+  const names=getAllDojangNames();
+  const djName=names[idx];
+  if(!f||!djName)return;
+  compressImageToDataURL(f,256,dataUrl=>{
+    cfg.dojangLogos[djName]=dataUrl;
+    saveConfig();
+    render();
+  });
+}
+
+function removeDojangLogo(idx){
+  const names=getAllDojangNames();
+  const djName=names[idx];
+  if(!djName)return;
+  delete cfg.dojangLogos[djName];
+  saveConfig();
+  render();
+}
+
+function stat(icon,num,label){return `<div class="stat"><div class="statIcon">${icon}</div><div class="statValue">${num}</div><div class="statLabel">${label}</div></div>`}
+
+function getTableColumns(name){
+  if(name==='Dojang'){
+    return [
+      ['nama','Nama Dojang'],
+      ['sekolah','Sekolah / Lokasi'],
+      ['alamat','Alamat'],
+      ['_jadwal','Jadwal Latihan (3 Sesi)'],
+      ['pelatih','Pelatih'],
+      ['telepon','Kontak'],
+      ['status','Status']
+    ];
+  }
+  return schemas[name];
+}
+
+function formatDojangSchedulesHTML(r){
+  let list=[];
+  for(let k=1;k<=3;k++){
+    let h=(r['hari'+k]||'').trim();
+    let j=(r['jam'+k]||'').trim();
+    if(h||j){
+      list.push(`<span class="schedBadge">Sesi ${k}: ${esc(h)}${h&&j?' • ':''}${esc(j)}</span>`);
+    }
+  }
+  return list.length?list.join(' '):'-';
+}
+
+function tableView(name){
+  let items=filteredRowsWithIndex(name),cols=getTableColumns(name);
+  return `<div class="toolbar"><input class="field" id="searchBox" placeholder="Cari data di ${esc(selectedDojang==='ALL'?'semua dojang':selectedDojang)}..." oninput="filterTable()"><button class="btn light" onclick="exportCSV('${name}')">Ekspor CSV</button></div><div class="tableWrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th>Aksi</th></tr></thead><tbody id="tableBody">${items.length?items.map(it=>rowHTML(name,it.r,it.idx)).join(''):`<tr><td colspan="${cols.length+1}" class="empty">Belum ada data${selectedDojang==='ALL'?'':' untuk Dojang '+esc(selectedDojang)}. Klik “Tambah Data” untuk mulai mengisi.</td></tr>`}</tbody></table></div>`;
+}
+
+function rowHTML(name,r,i){
+  let cols=getTableColumns(name);
+  let searchStr=schemas[name].map(c=>r[c[0]]||'').join(' ').toLowerCase();
+  return `<tr data-search="${esc(searchStr)}">${cols.map(c=>{
+    if(c[0]==='_jadwal')return `<td style="white-space:normal;min-width:230px">${formatDojangSchedulesHTML(r)}</td>`;
+    return `<td>${esc(r[c[0]]||'-')}</td>`;
+  }).join('')}<td><div class="actions"><button class="btn light small" onclick="editRow('${name}',${i})">Edit</button><button class="btn danger small" onclick="deleteRow('${name}',${i})">Hapus</button>${name==='WhatsApp Center'?`<button class="btn small" onclick="sendWA(${i})">Buka WA</button>`:''}</div></td></tr>`;
+}
+
+function filterTable(){let q=(document.getElementById('searchBox')?.value||'').toLowerCase();document.querySelectorAll('#tableBody tr[data-search]').forEach(tr=>tr.style.display=tr.dataset.search.includes(q)?'':'none')}
+function openAdd(){editing=null;showForm({})}
+function editRow(name,i){editing=i;showForm(rows(name)[i])}
+function athleteKey(a){return String(a.id||a.nama||'')}
+function athleteByKey(key){return rows('Data Atlet').find(a=>athleteKey(a)===String(key))}
+
+function showForm(record){
+ document.getElementById('modalTitle').textContent=(editing===null?'Tambah ':'Edit ')+current;
+ const container=document.getElementById('formFields');
+
+ if(current==='Dojang'){
+   let namaVal=record.nama||(editing===null&&selectedDojang!=='ALL'?selectedDojang:'');
+   container.innerHTML=`
+     <div class="formGroup"><label>Nama Dojang</label><input class="field" name="nama" value="${esc(namaVal)}" placeholder="Contoh: Dojang Garuda" required></div>
+     <div class="formGroup"><label>Sekolah / Lokasi</label><input class="field" name="sekolah" value="${esc(record.sekolah||'')}" placeholder="Contoh: GOR / SD Negeri 01"></div>
+     <div class="formGroup full"><label>Alamat Lengkap</label><textarea name="alamat" class="field" placeholder="Alamat lokasi latihan">${esc(record.alamat||'')}</textarea></div>
+     ${[1,2,3].map(num=>`
+       <div class="schedCard">
+         <div class="schedCardTitle">📅 Jadwal Latihan ${num} ${num===1?'(Utama)':'(Opsional)'}</div>
+         <div class="schedRow">
+           <div class="formGroup" style="margin:0">
+             <label>Hari Latihan ${num}</label>
+             <input class="field" name="hari${num}" value="${esc(record['hari'+num]||'')}" placeholder="Bebas isi (misal: Senin / Rabu & Jumat)">
+           </div>
+           <div class="formGroup" style="margin:0">
+             <label>Jam Latihan ${num}</label>
+             <input class="field" name="jam${num}" value="${esc(record['jam'+num]||'')}" placeholder="Bebas isi (misal: 15.30 - 17.30 WIB)">
+           </div>
+         </div>
+       </div>
+     `).join('')}
+     <div class="formGroup"><label>Pelatih Penanggung Jawab</label><input class="field" name="pelatih" value="${esc(record.pelatih||'')}" placeholder="Nama Pelatih"></div>
+     <div class="formGroup"><label>Kontak / No. HP</label><input class="field" name="telepon" inputmode="tel" value="${esc(record.telepon||'')}" placeholder="08xxxxxxxxxx"></div>
+     <div class="formGroup full"><label>Status</label>
+       <select class="field" name="status">
+         <option value="Aktif" ${(record.status||'Aktif')==='Aktif'?'selected':''}>Aktif</option>
+         <option value="Nonaktif" ${record.status==='Nonaktif'?'selected':''}>Nonaktif</option>
+       </select>
+     </div>
+     <div class="hint formGroup full">Anda dapat mengisi hingga 3 jadwal latihan secara bebas sesuai kebutuhan sesi pagi, sore, atau malam. Untuk menambahkan logo khusus dojang ini, buka menu <b>Pengaturan → Manajemen Logo</b>.</div>
+   `;
+   document.getElementById('modal').classList.add('show');
+   return;
+ }
+
+ let cols=schemas[current];
+ container.innerHTML=cols.map(c=>{
+   let [key,label,type='text',opts='']=c;
+   let val=record[key]||'';
+   if(!val&&editing===null&&selectedDojang!=='ALL'){
+     if(key==='dojang')val=selectedDojang;
+   }
+   let control='';
+   if(key==='atlet'){
+     let athletes=rows('Data Atlet');
+     if(selectedDojang!=='ALL'){
+       let filtered=athletes.filter(a=>getRowDojang('Data Atlet',a)===selectedDojang);
+       if(filtered.length)athletes=filtered;
+     }
+     let selected=record.atletId||((athletes.find(a=>a.nama===val)||{}).id)||val;
+     control=`<select class="field linked-athlete" name="atlet"><option value="">Pilih Atlet Terdaftar...</option>${athletes.map(a=>`<option value="${esc(athleteKey(a))}" ${(String(athleteKey(a))===String(selected)||a.nama===val)?'selected':''}>${esc(a.nama||'Tanpa Nama')} — ${esc(a.id||'Tanpa ID')} (${esc(a.dojang||'Dojang belum diisi')})</option>`).join('')}</select>`;
+   }
+   else if(key==='dojang'){
+     let list=getAllDojangNames();
+     control=list.length?`<select class="field" name="dojang"><option value="">Pilih Dojang...</option>${list.map(d=>`<option ${String(val)===String(d)?'selected':''}>${esc(d)}</option>`).join('')}</select>`:`<input class="field" name="dojang" value="${esc(val)}" placeholder="Isi nama dojang">`;
+   }
+   else if(type==='select')control=`<select class="field" name="${key}"><option value="">Pilih...</option>${opts.split('|').map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`;
+   else if(type==='textarea')control=`<textarea name="${key}" class="field">${esc(val)}</textarea>`;
+   else control=`<input class="field" name="${key}" type="${type}" value="${esc(val)}" ${key==='nominal'?'min="0" inputmode="numeric"':''} ${key.includes('telepon')||key==='hpOrtu'?'inputmode="tel"':''}>`;
+   return `<div class="formGroup ${type==='textarea'?'full':''}"><label>${esc(label)}</label>${control}</div>`;
+ }).join('');
+ let note=document.createElement('div');
+ note.className='hint formGroup full';
+ note.textContent=selectedDojang==='ALL'
+   ?'Nama atlet dan dojang diambil dari data terdaftar. Pilih atlet untuk mengisi dojang dan sabuk awal secara otomatis.'
+   :'Unit Dojang aktif: '+selectedDojang+'. Data baru otomatis terhubung ke dojang ini.';
+ container.appendChild(note);
+ document.getElementById('modal').classList.add('show');
+ syncLinkedFields();
+}
+
+function syncLinkedFields(){let sel=document.querySelector('#formFields .linked-athlete');if(!sel)return;let a=athleteByKey(sel.value);if(!a)return;let dojang=document.querySelector('#formFields [name="dojang"]');if(dojang&&a.dojang)dojang.value=a.dojang;let sabuk=document.querySelector('#formFields [name="sabukAwal"]');if(sabuk)sabuk.value=a.sabuk||'';}
+document.getElementById('formFields').addEventListener('change',e=>{if(e.target.classList.contains('linked-athlete'))syncLinkedFields()});
+document.getElementById('dataForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  let obj={};
+  new FormData(e.target).forEach((v,k)=>obj[k]=v);
+  if(obj.atlet){
+    let a=athleteByKey(obj.atlet);
+    if(a){
+      obj.atletId=a.id||'';
+      obj.atlet=a.nama||obj.atlet;
+      if(!obj.dojang)obj.dojang=a.dojang||'';
+      if(!obj.sabukAwal)obj.sabukAwal=a.sabuk||'';
+    }
+  }
+  if(!obj.dojang&&selectedDojang!=='ALL'&&current!=='Dojang')obj.dojang=selectedDojang;
+  if(current==='Data Atlet'&&!obj.id)obj.id='AT-'+Date.now().toString().slice(-6);
+  db[current]=rows(current);
+  if(editing===null)db[current].push(obj);
+  else db[current][editing]=obj;
+  saveDB();
+  closeModal();
+  render();
+});
+
+function deleteRow(name,i){if(!confirm('Hapus data ini?'))return;db[name].splice(i,1);saveDB();render()}
+function exportCSV(name){
+  let data=filteredRows(name),cols=schemas[name];
+  if(!data.length){alert('Belum ada data untuk diekspor.');return}
+  let lines=[cols.map(c=>c[1]),...data.map(r=>cols.map(c=>r[c[0]]??''))];
+  let csv=lines.map(row=>row.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  let suffix=selectedDojang==='ALL'?'Semua_Dojang':selectedDojang.replace(/[^a-zA-Z0-9_-]/g,'_');
+  download('\ufeff'+csv,name.replaceAll(' ','_')+'_'+suffix+'.csv','text/csv;charset=utf-8;');
+}
+function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function backup(onlySelected){
+  let payload={...db,_config:cfg};
+  let suffix='semua_dojang';
+  if(onlySelected&&selectedDojang!=='ALL'){
+    payload={};
+    Object.keys(schemas).forEach(k=>{payload[k]=filteredRows(k)});
+    suffix=selectedDojang.replace(/[^a-zA-Z0-9_-]/g,'_');
+  }
+  download(JSON.stringify(payload,null,2),'backup_atia_'+suffix+'_'+new Date().toISOString().slice(0,10)+'.json','application/json');
+}
+function restore(e){
+  let f=e.target.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=()=>{
+    try{
+      let data=JSON.parse(r.result);
+      if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
+      if(data._config){
+        cfg={...defaultConfig,...data._config,dojangLogos:{...(data._config.dojangLogos||{})}};
+        delete data._config;
+        saveConfig();
+      }
+      db=data;saveDB();render();
+      alert('Backup berhasil dipulihkan.');
+    }catch(err){alert('File backup tidak valid.')}
+  };
+  r.readAsText(f);
+}
+function clearAll(){if(confirm('Yakin menghapus seluruh data ATIA dari perangkat ini? Unduh backup terlebih dahulu.')){db={};selectedDojang='ALL';localStorage.setItem(DJ_KEY,'ALL');saveDB();render()}}
+function sendWA(i){let r=rows('WhatsApp Center')[i],phone=(r.telepon||'').replace(/\D/g,'');if(!phone){alert('Isi nomor WhatsApp terlebih dahulu.');return}if(phone.startsWith('0'))phone='62'+phone.slice(1);window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(r.pesan||''),'_blank')}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+}
+let deferredPrompt;
+const installBtn=document.getElementById('installAppBtn');
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  installBtn.classList.add('show');
+});
+installBtn.addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  installBtn.classList.remove('show');
+});
+
+checkAuth();
+</script>
+</body></html>
