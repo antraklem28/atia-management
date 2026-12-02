@@ -14,49 +14,51 @@
   </style>
 </head>
 <body>
-  <main id="loginView" class="login">
-    <section class="card">
-      <h1>ATIA Cloud</h1>
-      <p class="muted">Masuk dengan akun Supabase ATIA. Aplikasi dan data dapat diakses dari perangkat yang terhubung internet.</p>
-      <form id="loginForm">
-        <label>Email<input class="field" id="email" type="email" autocomplete="username" required></label>
-        <label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label>
-        <button class="btn" type="submit">Masuk & Sinkronkan</button>
-      </form>
-      <div class="actions"><button id="installBtn" class="btn secondary hidden" type="button">Install di Android</button></div>
-      <div id="status" class="status" role="status">Memuat konfigurasi…</div>
-    </section>
-  </main>
-  <main id="appView">
-    <iframe id="atiaFrame" src="./index.html" title="ATIA Management"></iframe>
-    <div class="topline"><button id="syncBtn" type="button">Sinkronkan</button><button id="logoutBtn" type="button">Keluar</button></div>
-  </main>
+  <main id="loginView" class="login"><section class="card">
+    <h1>ATIA Cloud</h1><p class="muted">Masuk dengan akun Supabase ATIA. Perubahan data tersimpan otomatis saat digunakan.</p>
+    <form id="loginForm"><label>Email<input class="field" id="email" type="email" autocomplete="username" required></label><label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Masuk & Sinkronkan</button></form>
+    <div class="actions"><button id="installBtn" class="btn secondary hidden" type="button">Install di Android</button></div><div id="status" class="status" role="status">Memuat konfigurasi…</div>
+  </section></main>
+  <main id="appView"><iframe id="atiaFrame" src="./index.html" title="ATIA Management"></iframe><div class="topline"><button id="syncBtn" type="button">Sinkronkan</button><button id="logoutBtn" type="button">Keluar</button></div></main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
   <script>
-  (() => {
-    const STORE='atia_management_v1', CFG='atia_app_config_v1', DJ='atia_selected_dojang_v1', AUTH='atia_auth_session_v1';
+  (()=>{
+    const STORE='atia_management_v1',CFG='atia_app_config_v1',DJ='atia_selected_dojang_v1',AUTH='atia_auth_session_v1';
+    const status=document.getElementById('status'),frame=document.getElementById('atiaFrame'),installBtn=document.getElementById('installBtn');
     const config=window.ATIA_SUPABASE_CONFIG;
-    const status=document.getElementById('status');
-    let deferredInstall=null,currentSession=null,syncTimer=null;
-    const installBtn=document.getElementById('installBtn');
-    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    let currentSession=null,deferredInstall=null,syncTimer=null,heartbeat=null,lastSaved='',syncInProgress=false,syncAgain=false;
+    if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
     window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;installBtn.classList.remove('hidden')});
     installBtn.addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;installBtn.classList.add('hidden')});
     window.addEventListener('appinstalled',()=>{installBtn.classList.add('hidden');status.textContent='ATIA berhasil dipasang di perangkat.'});
-    if(!window.supabase||!config?.url||!config?.publishableKey){status.textContent='Konfigurasi Supabase tidak tersedia.';return;}
+    if(!window.supabase||!config?.url||!config?.publishableKey){status.textContent='Konfigurasi Supabase tidak tersedia.';return}
     const client=window.supabase.createClient(config.url,config.publishableKey);
     async function getProfile(session){const {data,error}=await client.from('profiles').select('full_name,role,dojang').eq('id',session.user.id).single();if(error||!data)throw new Error('Profil akun tidak ditemukan. Periksa skema Supabase dan profil pengguna.');return data}
-    function collectState(){const result={};[STORE,CFG,DJ].forEach(key=>{const value=localStorage.getItem(key);if(value!==null)result[key]=value});return result}
-    async function saveCloudState(){if(!currentSession)return false;status.textContent='Menyimpan perubahan ke Supabase…';const {error}=await client.from('app_state').upsert({id:'main',state:collectState()},{onConflict:'id'});if(error){status.textContent='Gagal sinkron: '+error.message;return false}status.textContent='Terhubung · sinkronisasi berhasil.';return true}
-    async function loadCloudState(){const {data,error}=await client.from('app_state').select('state').eq('id','main').maybeSingle();if(error)throw error;if(data?.state)for(const [key,value] of Object.entries(data.state))localStorage.setItem(key,value)}
-    async function openApp(session){if(currentSession?.user?.id===session.user.id)return;currentSession=session;const profile=await getProfile(session);await loadCloudState();sessionStorage.setItem(AUTH,'1');localStorage.setItem(AUTH,'1');if(profile.full_name)localStorage.setItem('_atia_cloud_profile',profile.full_name);document.getElementById('loginView').style.display='none';document.getElementById('appView').style.display='block';const frame=document.getElementById('atiaFrame');frame.onload=()=>setTimeout(saveCloudState,700);frame.src='./index.html?cloud=1&_t='+Date.now();status.textContent='Terhubung sebagai '+(profile.full_name||session.user.email)+' · '+profile.role;if(!syncTimer)syncTimer=setInterval(saveCloudState,30000)}
-    document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();status.textContent='Memeriksa akun…';const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){status.textContent='Gagal masuk: '+error.message;return}document.getElementById('password').value='';try{await openApp(data.session)}catch(err){currentSession=null;status.textContent=err.message}});
+    function snapshot(){const state={};[STORE,CFG,DJ].forEach(key=>{const value=localStorage.getItem(key);if(value!==null)state[key]=value});return state}
+    function scheduleSync(delay=700){if(!currentSession)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>saveCloudState(),delay)}
+    async function saveCloudState(){
+      if(!currentSession)return false;
+      if(syncInProgress){syncAgain=true;return false}
+      const state=snapshot(),serialized=JSON.stringify(state);
+      if(serialized===lastSaved){status.textContent='Tersinkron · perubahan tersimpan otomatis.';return true}
+      syncInProgress=true;status.textContent='Menyinkronkan perubahan…';
+      try{const {error}=await client.from('app_state').upsert({id:'main',state},{onConflict:'id'});if(error)throw error;lastSaved=serialized;status.textContent='Tersinkron · perubahan tersimpan otomatis.';return true}
+      catch(error){status.textContent='Sinkronisasi gagal: '+error.message+' · akan mencoba lagi.';return false}
+      finally{syncInProgress=false;if(syncAgain){syncAgain=false;scheduleSync(100)}}
+    }
+    async function loadCloudState(){const {data,error}=await client.from('app_state').select('state').eq('id','main').maybeSingle();if(error)throw error;if(data?.state)for(const [key,value]of Object.entries(data.state))localStorage.setItem(key,value);lastSaved=JSON.stringify(snapshot())}
+    function attachFrameAutosync(){try{const doc=frame.contentDocument;if(!doc)return;doc.addEventListener('click',event=>{if(event.target.closest('button,a,[data-menu],select'))scheduleSync(1200)},true);doc.addEventListener('submit',()=>scheduleSync(1200),true);doc.defaultView.addEventListener('pagehide',()=>saveCloudState());doc.defaultView.addEventListener('beforeunload',()=>saveCloudState());}catch(_){/* same-origin frame is expected; storage/heartbeat still provide fallback */}}
+    async function openApp(session){if(currentSession?.user?.id===session.user.id)return;currentSession=session;try{const profile=await getProfile(session);await loadCloudState();sessionStorage.setItem(AUTH,'1');localStorage.setItem(AUTH,'1');if(profile.full_name)localStorage.setItem('_atia_cloud_profile',profile.full_name);document.getElementById('loginView').style.display='none';document.getElementById('appView').style.display='block';frame.onload=()=>{attachFrameAutosync();scheduleSync(900)};frame.src='./index.html?cloud=1&_t='+Date.now();status.textContent='Terhubung sebagai '+(profile.full_name||session.user.email)+' · '+profile.role;if(!heartbeat)heartbeat=setInterval(()=>saveCloudState(),15000)}catch(error){currentSession=null;throw error}}
+    document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();status.textContent='Memeriksa akun…';const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){status.textContent='Gagal masuk: '+error.message;return}document.getElementById('password').value='';openApp(data.session).catch(error=>status.textContent=error.message)});
     document.getElementById('syncBtn').addEventListener('click',saveCloudState);
-    document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();sessionStorage.removeItem(AUTH);localStorage.removeItem(AUTH);location.reload()});
-    window.addEventListener('storage',()=>{clearTimeout(window._atiaSaveTimer);window._atiaSaveTimer=setTimeout(saveCloudState,800)});
-    client.auth.onAuthStateChange((_event,session)=>{if(session&&!currentSession)setTimeout(()=>openApp(session).catch(error=>{currentSession=null;status.textContent=error.message}),0);if(!session)currentSession=null});
-    client.auth.getSession().then(({data,error})=>{if(error){status.textContent=error.message;return}if(data.session)openApp(data.session).catch(error=>{currentSession=null;status.textContent=error.message});else status.textContent='Silakan masuk dengan akun Supabase.'});
+    document.getElementById('logoutBtn').addEventListener('click',async()=>{await saveCloudState();await client.auth.signOut();sessionStorage.removeItem(AUTH);localStorage.removeItem(AUTH);location.reload()});
+    window.addEventListener('storage',event=>{if([STORE,CFG,DJ].includes(event.key))scheduleSync(500)});
+    window.addEventListener('online',()=>scheduleSync(100));
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveCloudState();else scheduleSync(100)});
+    window.addEventListener('pagehide',()=>saveCloudState());
+    client.auth.onAuthStateChange((_event,session)=>{if(session&&!currentSession)setTimeout(()=>openApp(session).catch(error=>status.textContent=error.message),0);if(!session)currentSession=null});
+    client.auth.getSession().then(({data,error})=>{if(error){status.textContent=error.message;return}if(data.session)openApp(data.session).catch(error=>status.textContent=error.message);else status.textContent='Silakan masuk dengan akun Supabase.'});
   })();
   </script>
 </body>
