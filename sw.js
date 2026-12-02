@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atia-android-v11';
+const CACHE_NAME = 'atia-android-v12';
 const APP_SHELL = ['./','./index.html','./cloud.html','./ios.html','./manifest.json','./icon.svg','./supabase-config.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim()})())});
