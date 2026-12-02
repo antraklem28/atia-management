@@ -2,31 +2,33 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="application-name" content="ATIA Management">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <title>ATIA — Cloud Dashboard</title>
   <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;background:#f1f5f9}
-    *{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden}.login{height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top right,#1e293b,#0f172a)}
-    .card{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 25px 50px -12px rgba(0,0,0,.4)}.card h1{margin:0 0 6px;font-size:21px}.muted{color:#64748b;font-size:12px;margin-bottom:18px}
-    form{display:grid;gap:12px}label{font-size:12px;font-weight:700}.field{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;margin-top:6px}.btn{border:0;border-radius:9px;background:#c6a45e;color:#0f172a;font-weight:800;padding:12px;cursor:pointer}.status{min-height:18px;font-size:12px;color:#b91c1c;margin-top:12px}
-    #appView{display:none;height:100vh}iframe{width:100%;height:100%;border:0}.topline{position:fixed;z-index:30;right:12px;bottom:12px;display:flex;gap:8px}.topline button{border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:8px 10px;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(15,23,42,.12)}
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;background:#f1f5f9}*{box-sizing:border-box}body{margin:0;min-height:100vh}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top right,#1e293b,#0f172a)}.card{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 25px 50px -12px rgba(0,0,0,.4)}.card h1{margin:0 0 6px;font-size:21px}.muted{color:#64748b;font-size:12px;margin:0 0 18px}form{display:grid;gap:12px}label{font-size:12px;font-weight:700}.field{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;margin-top:6px}.btn{border:0;border-radius:9px;background:#c6a45e;color:#0f172a;font-weight:800;padding:12px;cursor:pointer}.btn.secondary{background:#fff;color:#0f172a;border:1px solid #cbd5e1}.status{min-height:18px;font-size:12px;color:#475569;margin-top:12px;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions .btn{flex:1}#appView{display:none;min-height:100vh}iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}.topline{position:fixed;z-index:30;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px}.topline button{border:1px solid #e2e8f0;background:#fff;border-radius:9px;padding:9px 11px;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(15,23,42,.16)}.hidden{display:none!important}
   </style>
 </head>
 <body>
   <main id="loginView" class="login">
     <section class="card">
       <h1>ATIA Cloud</h1>
-      <div class="muted">Masuk menggunakan akun Supabase ATIA.</div>
+      <p class="muted">Masuk dengan akun Supabase ATIA. Aplikasi dan data dapat diakses dari perangkat yang terhubung internet.</p>
       <form id="loginForm">
         <label>Email<input class="field" id="email" type="email" autocomplete="username" required></label>
         <label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label>
         <button class="btn" type="submit">Masuk & Sinkronkan</button>
       </form>
-      <div id="status" class="status">Memuat konfigurasi…</div>
+      <div class="actions"><button id="installBtn" class="btn secondary hidden" type="button">Install di Android</button></div>
+      <div id="status" class="status" role="status">Memuat konfigurasi…</div>
     </section>
   </main>
   <main id="appView">
-    <iframe id="atiaFrame" src="index.html" title="ATIA Management"></iframe>
+    <iframe id="atiaFrame" src="./index.html" title="ATIA Management"></iframe>
     <div class="topline"><button id="syncBtn" type="button">Sinkronkan</button><button id="logoutBtn" type="button">Keluar</button></div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -36,72 +38,25 @@
     const STORE='atia_management_v1', CFG='atia_app_config_v1', DJ='atia_selected_dojang_v1', AUTH='atia_auth_session_v1';
     const config=window.ATIA_SUPABASE_CONFIG;
     const status=document.getElementById('status');
+    let deferredInstall=null,currentSession=null,syncTimer=null;
+    const installBtn=document.getElementById('installBtn');
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;installBtn.classList.remove('hidden')});
+    installBtn.addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;installBtn.classList.add('hidden')});
+    window.addEventListener('appinstalled',()=>{installBtn.classList.add('hidden');status.textContent='ATIA berhasil dipasang di perangkat.'});
     if(!window.supabase||!config?.url||!config?.publishableKey){status.textContent='Konfigurasi Supabase tidak tersedia.';return;}
     const client=window.supabase.createClient(config.url,config.publishableKey);
-
-    async function getProfile(session){
-      const {data,error}=await client.from('profiles').select('full_name,role,dojang').eq('id',session.user.id).single();
-      if(error||!data)throw new Error('Profil akun tidak ditemukan. Jalankan supabase/schema.sql.');
-      return data;
-    }
-
-    function collectState(){
-      const result={};
-      [STORE,CFG,DJ].forEach(key=>{const value=localStorage.getItem(key);if(value!==null)result[key]=value;});
-      return result;
-    }
-
-    async function saveCloudState(){
-      if(!currentSession)return;
-      status.textContent='Menyimpan perubahan ke Supabase…';
-      const state=collectState();
-      const {error}=await client.from('app_state').upsert({id:'main',state},{onConflict:'id'});
-      if(error){status.textContent='Gagal sinkron: '+error.message;return false;}
-      status.textContent='Sinkron Supabase berhasil.';
-      return true;
-    }
-
-    async function loadCloudState(){
-      const {data,error}=await client.from('app_state').select('state').eq('id','main').maybeSingle();
-      if(error)throw error;
-      if(data?.state){
-        for(const [key,value] of Object.entries(data.state))localStorage.setItem(key,value);
-      }
-    }
-
-    let currentSession=null;
-    async function openApp(session){
-      currentSession=session;
-      const profile=await getProfile(session);
-      await loadCloudState();
-      sessionStorage.setItem(AUTH,'1');localStorage.setItem(AUTH,'1');
-      if(profile.full_name)localStorage.setItem('_atia_cloud_profile',profile.full_name);
-      document.getElementById('loginView').style.display='none';
-      document.getElementById('appView').style.display='block';
-      const frame=document.getElementById('atiaFrame');
-      frame.onload=()=>setTimeout(saveCloudState,500);
-      frame.src='index.html?cloud=1&_t='+Date.now();
-      status.textContent='Aplikasi terhubung sebagai '+(profile.full_name||session.user.email)+' · '+profile.role;
-      setInterval(saveCloudState,30000);
-    }
-
-    document.getElementById('loginForm').addEventListener('submit',async e=>{
-      e.preventDefault();status.textContent='Memeriksa akun…';
-      const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
-      if(error){status.textContent='Gagal masuk: '+error.message;return;}
-      document.getElementById('password').value='';
-      try{await openApp(data.session)}catch(err){status.textContent=err.message}
-    });
-
+    async function getProfile(session){const {data,error}=await client.from('profiles').select('full_name,role,dojang').eq('id',session.user.id).single();if(error||!data)throw new Error('Profil akun tidak ditemukan. Periksa skema Supabase dan profil pengguna.');return data}
+    function collectState(){const result={};[STORE,CFG,DJ].forEach(key=>{const value=localStorage.getItem(key);if(value!==null)result[key]=value});return result}
+    async function saveCloudState(){if(!currentSession)return false;status.textContent='Menyimpan perubahan ke Supabase…';const {error}=await client.from('app_state').upsert({id:'main',state:collectState()},{onConflict:'id'});if(error){status.textContent='Gagal sinkron: '+error.message;return false}status.textContent='Terhubung · sinkronisasi berhasil.';return true}
+    async function loadCloudState(){const {data,error}=await client.from('app_state').select('state').eq('id','main').maybeSingle();if(error)throw error;if(data?.state)for(const [key,value] of Object.entries(data.state))localStorage.setItem(key,value)}
+    async function openApp(session){if(currentSession?.user?.id===session.user.id)return;currentSession=session;const profile=await getProfile(session);await loadCloudState();sessionStorage.setItem(AUTH,'1');localStorage.setItem(AUTH,'1');if(profile.full_name)localStorage.setItem('_atia_cloud_profile',profile.full_name);document.getElementById('loginView').style.display='none';document.getElementById('appView').style.display='block';const frame=document.getElementById('atiaFrame');frame.onload=()=>setTimeout(saveCloudState,700);frame.src='./index.html?cloud=1&_t='+Date.now();status.textContent='Terhubung sebagai '+(profile.full_name||session.user.email)+' · '+profile.role;if(!syncTimer)syncTimer=setInterval(saveCloudState,30000)}
+    document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();status.textContent='Memeriksa akun…';const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){status.textContent='Gagal masuk: '+error.message;return}document.getElementById('password').value='';try{await openApp(data.session)}catch(err){currentSession=null;status.textContent=err.message}});
     document.getElementById('syncBtn').addEventListener('click',saveCloudState);
-    document.getElementById('logoutBtn').addEventListener('click',async()=>{
-      await client.auth.signOut();sessionStorage.removeItem(AUTH);localStorage.removeItem(AUTH);location.reload();
-    });
-
-    window.addEventListener('storage',()=>{clearTimeout(window._atiaSaveTimer);window._atiaSaveTimer=setTimeout(saveCloudState,800);});
-
-    client.auth.onAuthStateChange((_event,session)=>{if(session&&!currentSession)setTimeout(()=>openApp(session).catch(e=>status.textContent=e.message),0);});
-    client.auth.getSession().then(({data})=>{if(data.session)openApp(data.session).catch(e=>status.textContent=e.message);else status.textContent='Silakan masuk.'});
+    document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();sessionStorage.removeItem(AUTH);localStorage.removeItem(AUTH);location.reload()});
+    window.addEventListener('storage',()=>{clearTimeout(window._atiaSaveTimer);window._atiaSaveTimer=setTimeout(saveCloudState,800)});
+    client.auth.onAuthStateChange((_event,session)=>{if(session&&!currentSession)setTimeout(()=>openApp(session).catch(error=>{currentSession=null;status.textContent=error.message}),0);if(!session)currentSession=null});
+    client.auth.getSession().then(({data,error})=>{if(error){status.textContent=error.message;return}if(data.session)openApp(data.session).catch(error=>{currentSession=null;status.textContent=error.message});else status.textContent='Silakan masuk dengan akun Supabase.'});
   })();
   </script>
 </body>

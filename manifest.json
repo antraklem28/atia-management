@@ -1,8 +1,10 @@
 {
+  "id": "atia-management-system",
   "name": "ATIA Taekwondo Management System",
-  "short_name": "ATIA System",
+  "short_name": "ATIA",
   "description": "Sistem Administrasi & Manajemen Jaringan Dojang Taekwondo ATIA Indonesia",
-  "start_url": "./index.html",
+  "start_url": "./cloud.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
