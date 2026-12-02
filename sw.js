@@ -1,8 +1,9 @@
-const CACHE_NAME = 'atia-android-v6';
+const CACHE_NAME = 'atia-android-v7';
 const APP_SHELL = [
   './',
   './index.html',
   './cloud.html',
+  './ios.html',
   './manifest.json',
   './icon.svg',
   './supabase-config.js'
@@ -36,7 +37,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       } catch {
-        return (await caches.match(request)) || (await caches.match('./cloud.html')) || Response.error();
+        return (await caches.match(request)) || (await caches.match('./ios.html')) || (await caches.match('./cloud.html')) || Response.error();
       }
     })());
     return;
